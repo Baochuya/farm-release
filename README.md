@@ -1,71 +1,72 @@
-# 农场三合一自动化 · 分发包（源码不公开）
+# QQ农场助手 · 分发包（不含源码）
 
-一个后台同时挂 **QQ农场 + QQ餐厅 + 羊了个羊**，多账号独立进程。本仓库只放**编译好的产物**，不含源码。
+**两种形态：**
+- 🐮 **飞牛OS 原生应用**（推荐）：`.fpk` 一键安装，应用中心托管启停，数据在 `/vol1/@appdata/qq-farm-bot/data`
+- 📱 **安卓 App**：`v*` 标签下的 APK，登录页填你自己的后端地址
 
----
-
-## 这是啥？怎么用？
-
-- **后端（服务端）** = 下面的二进制压缩包，下载解压直接跑，会开一个 Web 面板
-- **App（安卓）** = APK，装手机上，登录页填你后端的地址即可
-
-不是"只有 App"——后端就在 Releases 里，往下看。
+一个后台同时挂 **QQ农场 + QQ餐厅 + 羊了个羊**，多账号独立进程，Web 面板管理。
 
 ---
 
-## 一、部署后端（最简单：二进制）
+## 一、飞牛OS（fnOS）安装
 
-1. 打开 [Releases](../../releases)，找到标签以 **`server-v`** 开头的最新一条
-2. 按你的系统下载**一个**压缩包：
-   - Linux：`qq-farm-bot-linux-x64.tar.gz`
-   - Windows：`qq-farm-bot-win-x64.zip`
-3. 解压，得到 `qq-farm-bot`（Win 是 `qq-farm-bot.exe`）+ `qq-farm-session-host` + `updater.mjs`
-4. 运行：
-   - **Linux**：`./qq-farm-bot`
-   - **Windows**：双击 `qq-farm-bot.exe`
-5. 浏览器打开 `http://localhost:3007`（默认账号 `admin` / `admin`，登录后立刻改密码）
+1. 打开 [Releases](../../releases)，找到 **`fnos-v*`** 最新一条
+2. 下载 `qq-farm-bot-fnos-v<版本>.fpk`
+3. 飞牛OS → **应用中心 → 手动安装** → 选这个文件
+4. 装完点「打开」，或浏览器访问 `http://<NAS-IP>:3007`
+5. 默认 `admin` / `admin`，**首次登录立刻改密码**
 
-> 后端会自动拉起独立的游戏连接进程（session-host），更新/重启后端时挂机不断连。
+### 数据目录（升级/重装/卸载都保留）
 
-### 在线更新
-
-```bash
-node updater.mjs version     # 查版本
-node updater.mjs update      # 一键更新（自动走加速源，游戏不断连）
+```
+/vol1/@appdata/qq-farm-bot/
+  data/       账号、配置、日志（accounts.json / users.json / mengka.json ...）
+  runtime/    unix socket + 进程锁
+  *.log
 ```
 
-或者直接在后端 Web 面板 → 设置 → 系统更新 → **检测更新 / 一键更新**。
+### 更新
 
-### Docker 部署
+- **应用内**：Web 面板 → 设置 → 系统更新 → 一键更新（只替换后端，游戏挂机不断线）
+- **整包**：应用中心重装新版 `.fpk`，数据目录不动
 
-需要源码（在私库），本公开仓库不提供 Docker 镜像源码。用二进制部署即可，效果一样。
+### 包内含
 
----
-
-## 二、装 App 并连你的后端
-
-1. 找标签以 **`v`** 开头的最新一条（如 `v0.1.72`），下载 `farm-mobile-*-release.apk`
-2. 手机安装
-3. 打开 App → 登录页会看到 **「服务器地址」** 输入框 → 填你后端的地址，例如：
-   - 同一台电脑：`http://127.0.0.1:3007`
-   - 局域网手机：`http://192.168.x.x:3007`
-   - 公网：`https://你的域名`
-4. 注册账号（用户名可随意，邮箱需 QQ 邮箱收验证码），登录即连你的后端
-
----
-
-## 发布标签规则
-
-| 标签前缀 | 内容 |
+| 文件 | 作用 |
 |---|---|
-| `server-v*` | 服务端二进制（Win/Linux 压缩包 + 校验值） |
+| `bin/qq-farm-bot` | 后端（面板 + 业务 + 调度） |
+| `bin/qq-farm-session-host` | 游戏连接宿主（常驻，更新不断连） |
+| `bin/petserver` | 宠物服务（本机回环 8097） |
+| `cmd/*` | install_init / start / stop / status / uninstall_init / upgrade_init |
+| `ui/config` | 应用中心入口 |
+
+---
+
+## 二、安卓 App
+
+1. 找 **`v*`** 标签最新一条（如 `v0.1.79`），下载 `farm-mobile-*-release.apk`
+2. 安装后打开，登录页 **「服务器地址」** 填你后端地址：
+   - 同机：`http://127.0.0.1:3007`
+   - 局域网：`http://192.168.x.x:3007`
+   - 公网：`https://你的域名`
+3. 注册（QQ 邮箱收验证码）→ 登录 → 连你自己的后端
+
+---
+
+## 三、标签规则
+
+| 标签 | 内容 |
+|---|---|
+| `fnos-v*` | 飞牛OS 原生应用包（`.fpk`）+ 后端增量包 + 校验值 |
 | `v*` | 安卓 App APK |
 
+> 旧的 `server-v*` 二进制发布已下线，统一改为飞牛原生应用形态。
+
 ---
 
-## 校验
+## 四、校验
 
-每个 release 都有 `sha256sums.txt`，下载后可校验文件完整性：
+每个 release 都有 `sha256sums.txt`：
 
 ```bash
 sha256sum -c sha256sums.txt
